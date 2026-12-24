@@ -8,23 +8,22 @@ let state = {
 export default function handler(req, res) {
   if (req.method === 'POST') {
     const { role, text } = req.body;
-    if (role === 'user') {
+    if (role === 'arduino') {
       state.qId = Date.now();
       state.question = text || "";
-    } else if (role === 'ai') {
+    } else if (role === 'pc') {
       state.aId = Date.now();
       state.answer = text || "";
-    } else if (role === 'clear') {
-      state = { qId: 0, question: "", aId: 0, answer: "" };
     }
-    return res.status(200).json({ ok: true, state });
+    return res.status(200).json({ ok: true });
   }
 
-  // Plain-text format for Arduino: "qId|aId|question|answer"
+  // Plain-text format for Arduino: "aId|answer"
   if (req.query.raw === '1') {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.status(200).send(`${state.qId}|${state.aId}|${state.question}|${state.answer}`);
+    return res.status(200).send(`${state.aId}|${state.answer}`);
   }
 
   return res.status(200).json(state);
 }
+
