@@ -1,80 +1,41 @@
-#include <WiFiS3.h>
-#include <Keyboard.h>
-#include "Arduino_LED_Matrix.h"
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arduino Remote</title>
+  <style>
+    body { background: #0d1117; color: #00ff41; font-family: sans-serif; padding: 20px; text-align: center; }
+    input, button { width: 100%; padding: 15px; margin: 8px 0; font-size: 18px; border-radius: 8px; box-sizing: border-box; }
+    input { background: #000; color: #00ff41; border: 1px solid #00ff41; }
+    button { background: #00ff41; color: #000; font-weight: bold; border: none; }
+    .preset { background: #161b22; color: #00ff41; border: 1px solid #00ff41; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h2>🧠 Arduino Remote</h2>
+  <input id="txt" placeholder="Type what Arduino should type..." autocomplete="off">
+  <button onclick="send()">SEND TO ARDUINO</button>
+  <p id="status"></p>
+  <hr style="border-color:#222;">
+  <button class="preset" onclick="quick('The cat told me everything.')">🐱 Cat Knows</button>
+  <button class="preset" onclick="quick('Merry Christmas! I built this for you.')">🎄 Christmas Reveal</button>
 
-ArduinoLEDMatrix matrix;
-
-// CHANGE THESE 3 LINES:
-char ssid[] = "YOUR_WIFI_NAME";
-char pass[] = "YOUR_WIFI_PASSWORD";
-const char* host = "your-project.vercel.app"; // No https://
-
-bool hungarianLayout = true; // Fixes Y/Z swap on Hungarian PC keyboards
-
-WiFiSSLClient client;
-String lastId = "";
-
-const uint32_t catFace[]  = { 0x20470e, 0xfbfdfb, 0xfe7fc000 };
-const uint32_t thinking[] = { 0xffffffff, 0x0, 0xffffffff };
-
-void setup() {
-  matrix.begin();
-  matrix.loadFrame(catFace);
-  Keyboard.begin();
-
-  WiFi.begin(ssid, pass);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-  }
-}
-
-void typeText(String text) {
-  matrix.loadFrame(thinking);
-  delay(500);
-
-  for (unsigned int i = 0; i < text.length(); i++) {
-    char c = text[i];
-    if (hungarianLayout) {
-      if (c == 'y') c = 'z';
-      else if (c == 'z') c = 'y';
-      else if (c == 'Y') c = 'Z';
-      else if (c == 'Z') c = 'Y';
+  <script>
+    async function send(customText) {
+      const input = document.getElementById('txt');
+      const msg = customText || input.value;
+      if (!msg) return;
+      document.getElementById('status').innerText = 'Sending...';
+      await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg })
+      });
+      if (!customText) input.value = '';
+      document.getElementById('status').innerText = '✅ Queued for Arduino!';
     }
-    Keyboard.print(c);
-    delay(random(40, 85));
-  }
-  Keyboard.println();
-  matrix.loadFrame(catFace);
-}
-
-void loop() {
-  if (client.connect(host, 443)) {
-    client.println("GET /api/send HTTP/1.1");
-    client.println("Host: " + String(host));
-    client.println("Connection: close");
-    client.println();
-
-    while (client.connected()) {
-      String line = client.readStringUntil('\n');
-      if (line == "\r") break;
-    }
-
-    String body = client.readString();
-    body.trim();
-    client.stop();
-
-    int sep = body.indexOf('|');
-    if (sep != -1) {
-      String id = body.substring(0, sep);
-      String msg = body.substring(sep + 1);
-
-      if (lastId == "") {
-        lastId = id; // Ignore old message on boot
-      } else if (id != lastId && msg.length() > 0) {
-        lastId = id;
-        typeText(msg);
-      }
-    }
-  }
-  delay(1500);
-}
+    function quick(t) { send(t); }
+    document.getElementById('txt').addEventListener('keypress', e => { if (e.key === 'Enter') send(); });
+  </script>
+</body>
+</html>
