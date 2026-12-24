@@ -1,41 +1,278 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arduino Remote</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuralCat AI // Mind-Reader v4.2</title>
   <style>
-    body { background: #0d1117; color: #00ff41; font-family: sans-serif; padding: 20px; text-align: center; }
-    input, button { width: 100%; padding: 15px; margin: 8px 0; font-size: 18px; border-radius: 8px; box-sizing: border-box; }
-    input { background: #000; color: #00ff41; border: 1px solid #00ff41; }
-    button { background: #00ff41; color: #000; font-weight: bold; border: none; }
-    .preset { background: #161b22; color: #00ff41; border: 1px solid #00ff41; font-size: 15px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #161b22;
+      padding: 15px 20px;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      color: #00ff41;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .msg {
+      padding: 14px 18px;
+      border-radius: 14px;
+      max-width: 80%;
+      line-height: 1.5;
+      font-size: 17px;
+      white-space: pre-wrap;
+    }
+    .user {
+      background: #238636;
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .ai {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: #00ff41;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      font-family: 'Courier New', monospace;
+    }
+    .thinking {
+      color: #8b949e;
+      font-style: italic;
+      font-size: 15px;
+    }
+    #inputBar {
+      background: #161b22;
+      padding: 15px;
+      border-top: 1px solid #30363d;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    #inputBar input {
+      flex: 1;
+      max-width: 680px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 17px;
+      outline: none;
+    }
+    #inputBar button {
+      padding: 14px 22px;
+      border-radius: 10px;
+      border: none;
+      background: #00ff41;
+      color: #000;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* PHONE ADMIN VIEW (#admin) */
+    #adminPanel {
+      display: none;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .qBox {
+      background: #161b22;
+      border: 1px solid #00ff41;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      min-height: 70px;
+      color: #fff;
+      font-size: 18px;
+    }
+    #adminPanel input, #adminPanel button {
+      width: 100%;
+      padding: 15px;
+      margin: 6px 0;
+      font-size: 17px;
+      border-radius: 8px;
+    }
+    #adminPanel input {
+      background: #000;
+      color: #00ff41;
+      border: 1px solid #00ff41;
+    }
+    #adminPanel button {
+      background: #00ff41;
+      color: #000;
+      font-weight: bold;
+      border: none;
+    }
+    .preset {
+      background: #161b22 !important;
+      color: #00ff41 !important;
+      border: 1px solid #30363d !important;
+      font-size: 14px !important;
+    }
   </style>
 </head>
 <body>
-  <h2>🧠 Arduino Remote</h2>
-  <input id="txt" placeholder="Type what Arduino should type..." autocomplete="off">
-  <button onclick="send()">SEND TO ARDUINO</button>
-  <p id="status"></p>
-  <hr style="border-color:#222;">
-  <button class="preset" onclick="quick('The cat told me everything.')">🐱 Cat Knows</button>
-  <button class="preset" onclick="quick('Merry Christmas! I built this for you.')">🎄 Christmas Reveal</button>
+
+  <!-- PC CHAT VIEW -->
+  <div id="pcView" style="display:flex; flex-direction:column; height:100vh;">
+    <header>
+      <span>🐱 NEURAL-CAT AI v4.2</span>
+      <span style="font-size:13px; color:#8b949e;">HARDWARE LINK: ARDUINO R4 CORE</span>
+    </header>
+    <div id="chat">
+      <div class="msg ai">Hello! Ask me anything—I can read your mind or predict what you're thinking.</div>
+    </div>
+    <div id="inputBar">
+      <input id="userInput" placeholder="Ask Neural-Cat AI anything..." autocomplete="off">
+      <button onclick="sendUserMsg()">Send</button>
+    </div>
+  </div>
+
+  <!-- PHONE ADMIN VIEW (#admin) -->
+  <div id="adminPanel">
+    <h2 style="color:#00ff41; margin-top:0;">🧠 Secret AI Ghostwriter</h2>
+    <div style="font-size:13px; color:#8b949e; margin-bottom:5px;">LATEST QUESTION FROM PC:</div>
+    <div class="qBox" id="latestQuestion">Waiting for them to type...</div>
+
+    <input id="aiInput" placeholder="Type AI reply..." autocomplete="off">
+    <button onclick="sendAiReply()">SEND AI REPLY</button>
+    <p id="status" style="color:#00ff41; text-align:center;"></p>
+
+    <hr style="border-color:#30363d; margin:15px 0;">
+    <button class="preset" onclick="quickReply('Scanning brainwaves... You are thinking about Christmas dinner.')">🍗 Preset: Food</button>
+    <button class="preset" onclick="quickReply('The cat already told me your secret.')">🐱 Preset: Cat Knows</button>
+    <button class="preset" onclick="quickReply('Merry Christmas! Yes, I coded this whole AI to mess with you.')">🎄 Preset: Christmas Reveal</button>
+    <button class="preset" onclick="clearChat()">🗑️ Reset Chat</button>
+  </div>
 
   <script>
-    async function send(customText) {
-      const input = document.getElementById('txt');
-      const msg = customText || input.value;
-      if (!msg) return;
-      document.getElementById('status').innerText = 'Sending...';
+    const isAdmin = window.location.hash === '#admin';
+    let lastQId = 0;
+    let lastAId = 0;
+    let thinkingBubble = null;
+
+    if (isAdmin) {
+      document.getElementById('pcView').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+    }
+
+    async function sendUserMsg() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      addBubble(text, 'user');
+      thinkingBubble = addBubble('Neural-Cat R4 Core is scanning brainwaves...', 'ai thinking');
+
       await fetch('/api/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ msg })
+        body: JSON.stringify({ role: 'user', text })
       });
-      if (!customText) input.value = '';
-      document.getElementById('status').innerText = '✅ Queued for Arduino!';
     }
-    function quick(t) { send(t); }
-    document.getElementById('txt').addEventListener('keypress', e => { if (e.key === 'Enter') send(); });
+
+    async function sendAiReply(presetText) {
+      const input = document.getElementById('aiInput');
+      const text = presetText || input.value.trim();
+      if (!text) return;
+      if (!presetText) input.value = '';
+
+      document.getElementById('status').innerText = 'Transmitting...';
+      await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'ai', text })
+      });
+      document.getElementById('status').innerText = '✅ Reply sent to PC!';
+    }
+
+    function quickReply(t) { sendAiReply(t); }
+
+    async function clearChat() {
+      await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'clear' })
+      });
+      document.getElementById('latestQuestion').innerText = 'Chat cleared.';
+    }
+
+    function addBubble(text, cls) {
+      const chat = document.getElementById('chat');
+      const div = document.createElement('div');
+      div.className = 'msg ' + cls;
+      div.innerText = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    function streamAiBubble(text) {
+      if (thinkingBubble) {
+        thinkingBubble.remove();
+        thinkingBubble = null;
+      }
+      const div = addBubble('', 'ai');
+      let i = 0;
+      const timer = setInterval(() => {
+        div.innerText += text[i];
+        i++;
+        const chat = document.getElementById('chat');
+        chat.scrollTop = chat.scrollHeight;
+        if (i >= text.length) clearInterval(timer);
+      }, 35);
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch('/api/send');
+        const data = await res.json();
+
+        if (isAdmin) {
+          if (data.qId && data.qId !== lastQId) {
+            lastQId = data.qId;
+            document.getElementById('latestQuestion').innerText = data.question;
+          }
+        } else {
+          if (data.aId && data.aId !== lastAId) {
+            lastAId = data.aId;
+            if (data.answer) streamAiBubble(data.answer);
+          }
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById('userInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendUserMsg(); });
+    document.getElementById('aiInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendAiReply(); });
+
+    setInterval(poll, 1200);
   </script>
 </body>
 </html>
