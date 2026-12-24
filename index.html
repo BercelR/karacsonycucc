@@ -3,276 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NeuralCat AI // Mind-Reader v4.2</title>
+  <title>Pocket-GPT // PC Control Center</title>
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
       background: #0d1117;
-      color: #e6edf3;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    header {
-      background: #161b22;
-      padding: 15px 20px;
-      border-bottom: 1px solid #30363d;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
       color: #00ff41;
-    }
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      max-width: 800px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .msg {
-      padding: 14px 18px;
-      border-radius: 14px;
-      max-width: 80%;
-      line-height: 1.5;
-      font-size: 17px;
-      white-space: pre-wrap;
-    }
-    .user {
-      background: #238636;
-      color: #fff;
-      align-self: flex-end;
-      border-bottom-right-radius: 4px;
-    }
-    .ai {
-      background: #161b22;
-      border: 1px solid #30363d;
-      color: #00ff41;
-      align-self: flex-start;
-      border-bottom-left-radius: 4px;
       font-family: 'Courier New', monospace;
-    }
-    .thinking {
-      color: #8b949e;
-      font-style: italic;
-      font-size: 15px;
-    }
-    #inputBar {
-      background: #161b22;
-      padding: 15px;
-      border-top: 1px solid #30363d;
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-    #inputBar input {
-      flex: 1;
-      max-width: 680px;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #30363d;
-      background: #0d1117;
-      color: #fff;
-      font-size: 17px;
-      outline: none;
-    }
-    #inputBar button {
-      padding: 14px 22px;
-      border-radius: 10px;
-      border: none;
-      background: #00ff41;
-      color: #000;
-      font-weight: bold;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    /* PHONE ADMIN VIEW (#admin) */
-    #adminPanel {
-      display: none;
+      max-width: 650px;
+      margin: 30px auto;
       padding: 20px;
-      max-width: 500px;
-      margin: 0 auto;
-      width: 100%;
     }
-    .qBox {
-      background: #161b22;
-      border: 1px solid #00ff41;
-      padding: 15px;
-      border-radius: 10px;
-      margin-bottom: 15px;
-      min-height: 70px;
-      color: #fff;
-      font-size: 18px;
-    }
-    #adminPanel input, #adminPanel button {
-      width: 100%;
-      padding: 15px;
-      margin: 6px 0;
-      font-size: 17px;
+    h2 { border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-top: 0; }
+    .label { font-size: 13px; color: #8b949e; margin-bottom: 6px; }
+    #questionBox {
+      background: #000;
+      border: 2px solid #00ff41;
       border-radius: 8px;
+      padding: 18px;
+      font-size: 20px;
+      color: #fff;
+      min-height: 75px;
+      margin-bottom: 20px;
     }
-    #adminPanel input {
+    textarea {
+      width: 100%;
+      height: 110px;
       background: #000;
       color: #00ff41;
-      border: 1px solid #00ff41;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 18px;
+      font-family: inherit;
+      resize: none;
     }
-    #adminPanel button {
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 10px;
       background: #00ff41;
       color: #000;
       font-weight: bold;
+      font-size: 17px;
       border: none;
+      border-radius: 8px;
+      cursor: pointer;
     }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .preset {
-      background: #161b22 !important;
-      color: #00ff41 !important;
-      border: 1px solid #30363d !important;
-      font-size: 14px !important;
+      background: #161b22;
+      color: #00ff41;
+      border: 1px solid #30363d;
+      font-size: 14px;
+      padding: 10px;
+      margin: 0;
     }
+    #status { margin-top: 12px; color: #8b949e; font-size: 14px; }
   </style>
 </head>
 <body>
+  <h2>🤖 POCKET-GPT // PC CONTROL CENTER</h2>
 
-  <!-- PC CHAT VIEW -->
-  <div id="pcView" style="display:flex; flex-direction:column; height:100vh;">
-    <header>
-      <span>🐱 NEURAL-CAT AI v4.2</span>
-      <span style="font-size:13px; color:#8b949e;">HARDWARE LINK: ARDUINO R4 CORE</span>
-    </header>
-    <div id="chat">
-      <div class="msg ai">Hello! Ask me anything—I can read your mind or predict what you're thinking.</div>
-    </div>
-    <div id="inputBar">
-      <input id="userInput" placeholder="Ask Neural-Cat AI anything..." autocomplete="off">
-      <button onclick="sendUserMsg()">Send</button>
-    </div>
+  <div class="label">LATEST QUESTION TYPED ON ARDUINO KEYBOARD:</div>
+  <div id="questionBox">Waiting for them to type on the Arduino...</div>
+
+  <div class="label">YOUR AI RESPONSE (SENT TO ARDUINO LCD):</div>
+  <textarea id="replyInput" placeholder="Type AI answer here (use standard letters without accents for LCD)..."></textarea>
+  <button onclick="sendReply()">SEND REPLY TO ARDUINO LCD</button>
+
+  <div class="presets">
+    <button class="preset" onclick="quick('The cat told me everything.')">🐱 Cat Knows</button>
+    <button class="preset" onclick="quick('Yes, I know what you are thinking.')">🧠 Mind Read</button>
+    <button class="preset" onclick="quick('Error 404: Too much szaloncukor.')">🍬 Candy Joke</button>
+    <button class="preset" onclick="quick('Boldog Karacsonyt! I built this!')">🎄 Xmas Reveal</button>
   </div>
 
-  <!-- PHONE ADMIN VIEW (#admin) -->
-  <div id="adminPanel">
-    <h2 style="color:#00ff41; margin-top:0;">🧠 Secret AI Ghostwriter</h2>
-    <div style="font-size:13px; color:#8b949e; margin-bottom:5px;">LATEST QUESTION FROM PC:</div>
-    <div class="qBox" id="latestQuestion">Waiting for them to type...</div>
-
-    <input id="aiInput" placeholder="Type AI reply..." autocomplete="off">
-    <button onclick="sendAiReply()">SEND AI REPLY</button>
-    <p id="status" style="color:#00ff41; text-align:center;"></p>
-
-    <hr style="border-color:#30363d; margin:15px 0;">
-    <button class="preset" onclick="quickReply('Scanning brainwaves... You are thinking about Christmas dinner.')">🍗 Preset: Food</button>
-    <button class="preset" onclick="quickReply('The cat already told me your secret.')">🐱 Preset: Cat Knows</button>
-    <button class="preset" onclick="quickReply('Merry Christmas! Yes, I coded this whole AI to mess with you.')">🎄 Preset: Christmas Reveal</button>
-    <button class="preset" onclick="clearChat()">🗑️ Reset Chat</button>
-  </div>
+  <div id="status">Polling Vercel every 1.2s...</div>
 
   <script>
-    const isAdmin = window.location.hash === '#admin';
     let lastQId = 0;
-    let lastAId = 0;
-    let thinkingBubble = null;
 
-    if (isAdmin) {
-      document.getElementById('pcView').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'block';
-    }
-
-    async function sendUserMsg() {
-      const input = document.getElementById('userInput');
-      const text = input.value.trim();
+    async function sendReply(preset) {
+      const box = document.getElementById('replyInput');
+      const text = (preset || box.value).trim();
       if (!text) return;
-      input.value = '';
+      if (!preset) box.value = '';
 
-      addBubble(text, 'user');
-      thinkingBubble = addBubble('Neural-Cat R4 Core is scanning brainwaves...', 'ai thinking');
-
+      document.getElementById('status').innerText = 'Sending to Arduino...';
       await fetch('/api/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'user', text })
+        body: JSON.stringify({ role: 'pc', text })
       });
+      document.getElementById('status').innerText = '✅ Sent to Arduino LCD: "' + text + '"';
     }
 
-    async function sendAiReply(presetText) {
-      const input = document.getElementById('aiInput');
-      const text = presetText || input.value.trim();
-      if (!text) return;
-      if (!presetText) input.value = '';
-
-      document.getElementById('status').innerText = 'Transmitting...';
-      await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'ai', text })
-      });
-      document.getElementById('status').innerText = '✅ Reply sent to PC!';
-    }
-
-    function quickReply(t) { sendAiReply(t); }
-
-    async function clearChat() {
-      await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'clear' })
-      });
-      document.getElementById('latestQuestion').innerText = 'Chat cleared.';
-    }
-
-    function addBubble(text, cls) {
-      const chat = document.getElementById('chat');
-      const div = document.createElement('div');
-      div.className = 'msg ' + cls;
-      div.innerText = text;
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-      return div;
-    }
-
-    function streamAiBubble(text) {
-      if (thinkingBubble) {
-        thinkingBubble.remove();
-        thinkingBubble = null;
-      }
-      const div = addBubble('', 'ai');
-      let i = 0;
-      const timer = setInterval(() => {
-        div.innerText += text[i];
-        i++;
-        const chat = document.getElementById('chat');
-        chat.scrollTop = chat.scrollHeight;
-        if (i >= text.length) clearInterval(timer);
-      }, 35);
-    }
+    function quick(t) { sendReply(t); }
 
     async function poll() {
       try {
         const res = await fetch('/api/send');
         const data = await res.json();
-
-        if (isAdmin) {
-          if (data.qId && data.qId !== lastQId) {
-            lastQId = data.qId;
-            document.getElementById('latestQuestion').innerText = data.question;
-          }
-        } else {
-          if (data.aId && data.aId !== lastAId) {
-            lastAId = data.aId;
-            if (data.answer) streamAiBubble(data.answer);
-          }
+        if (data.qId && data.qId !== lastQId) {
+          lastQId = data.qId;
+          document.getElementById('questionBox').innerText = data.question;
+          document.getElementById('status').innerText = '🔔 NEW QUESTION RECEIVED!';
         }
       } catch (e) {}
     }
 
-    document.getElementById('userInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendUserMsg(); });
-    document.getElementById('aiInput').addEventListener('keypress', e => { if (e.key === 'Enter') sendAiReply(); });
+    document.getElementById('replyInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendReply();
+      }
+    });
 
     setInterval(poll, 1200);
   </script>
 </body>
 </html>
+
