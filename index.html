@@ -1,0 +1,80 @@
+#include <WiFiS3.h>
+#include <Keyboard.h>
+#include "Arduino_LED_Matrix.h"
+
+ArduinoLEDMatrix matrix;
+
+// CHANGE THESE 3 LINES:
+char ssid[] = "YOUR_WIFI_NAME";
+char pass[] = "YOUR_WIFI_PASSWORD";
+const char* host = "your-project.vercel.app"; // No https://
+
+bool hungarianLayout = true; // Fixes Y/Z swap on Hungarian PC keyboards
+
+WiFiSSLClient client;
+String lastId = "";
+
+const uint32_t catFace[]  = { 0x20470e, 0xfbfdfb, 0xfe7fc000 };
+const uint32_t thinking[] = { 0xffffffff, 0x0, 0xffffffff };
+
+void setup() {
+  matrix.begin();
+  matrix.loadFrame(catFace);
+  Keyboard.begin();
+
+  WiFi.begin(ssid, pass);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+  }
+}
+
+void typeText(String text) {
+  matrix.loadFrame(thinking);
+  delay(500);
+
+  for (unsigned int i = 0; i < text.length(); i++) {
+    char c = text[i];
+    if (hungarianLayout) {
+      if (c == 'y') c = 'z';
+      else if (c == 'z') c = 'y';
+      else if (c == 'Y') c = 'Z';
+      else if (c == 'Z') c = 'Y';
+    }
+    Keyboard.print(c);
+    delay(random(40, 85));
+  }
+  Keyboard.println();
+  matrix.loadFrame(catFace);
+}
+
+void loop() {
+  if (client.connect(host, 443)) {
+    client.println("GET /api/send HTTP/1.1");
+    client.println("Host: " + String(host));
+    client.println("Connection: close");
+    client.println();
+
+    while (client.connected()) {
+      String line = client.readStringUntil('\n');
+      if (line == "\r") break;
+    }
+
+    String body = client.readString();
+    body.trim();
+    client.stop();
+
+    int sep = body.indexOf('|');
+    if (sep != -1) {
+      String id = body.substring(0, sep);
+      String msg = body.substring(sep + 1);
+
+      if (lastId == "") {
+        lastId = id; // Ignore old message on boot
+      } else if (id != lastId && msg.length() > 0) {
+        lastId = id;
+        typeText(msg);
+      }
+    }
+  }
+  delay(1500);
+}
